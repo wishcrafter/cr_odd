@@ -1,0 +1,24 @@
+# 환경 변수 파일
+.env
+
+# 가상환경
+venv/
+env/
+ENV/
+
+# Python 캐시 파일
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 배포 디렉토리
+downloads/
+.vercel
+
+# IDE 설정
+.vscode/
+.idea/
+
+# 시스템 파일
+.DS_Store
+Thumbs.db 

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrderQueen 데이터 관리</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: 50px;
+        }
+        #status {
+            margin-top: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            font-weight: bold;
+            background-color: #f1f8ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h2 class="mb-4 text-center">OrderQueen 데이터 관리 시스템</h2>
+        
+        <div class="alert alert-warning">
+            <strong>참고:</strong> 현재 Vercel에 배포된 버전에서는 크롤링 기능을 사용할 수 없습니다. API 기능만 제공됩니다.
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">API 상태 확인</div>
+                    <div class="card-body">
+                        <button id="checkApiBtn" class="btn btn-primary">API 상태 확인</button>
+                        <div id="apiStatus" class="mt-3"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">Supabase 연결 테스트</div>
+                    <div class="card-body">
+                        <button id="testSupabaseBtn" class="btn btn-info">Supabase 연결 테스트</button>
+                        <div id="supabaseStatus" class="mt-3"></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">도움말</div>
+                    <div class="card-body">
+                        <p>이 애플리케이션은 다음과 같은 API 엔드포인트를 제공합니다:</p>
+                        <ul>
+                            <li><code>/api/health</code> - API 상태 확인</li>
+                            <li><code>/api/test-supabase</code> - Supabase 연결 테스트</li>
+                        </ul>
+                        <p>전체 기능을 사용하려면 로컬 환경에서 실행하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkApiBtn = document.getElementById('checkApiBtn');
+            const apiStatus = document.getElementById('apiStatus');
+            
+            const testSupabaseBtn = document.getElementById('testSupabaseBtn');
+            const supabaseStatus = document.getElementById('supabaseStatus');
+            
+            // API 상태 확인 버튼 이벤트
+            checkApiBtn.addEventListener('click', async () => {
+                try {
+                    checkApiBtn.disabled = true;
+                    checkApiBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 확인 중...';
+                    apiStatus.innerHTML = '';
+                    
+                    const response = await fetch('/api/health');
+                    const data = await response.json();
+                    
+                    apiStatus.innerHTML = `
+                        <div class="alert alert-success">
+                            <strong>상태:</strong> ${data.status}<br>
+                            <strong>메시지:</strong> ${data.message}
+                        </div>
+                    `;
+                } catch (error) {
+                    apiStatus.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>오류:</strong> ${error.message}
+                        </div>
+                    `;
+                } finally {
+                    checkApiBtn.disabled = false;
+                    checkApiBtn.textContent = 'API 상태 확인';
+                }
+            });
+            
+            // Supabase 연결 테스트 버튼 이벤트
+            testSupabaseBtn.addEventListener('click', async () => {
+                try {
+                    testSupabaseBtn.disabled = true;
+                    testSupabaseBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 테스트 중...';
+                    supabaseStatus.innerHTML = '';
+                    
+                    const response = await fetch('/api/test-supabase');
+                    const data = await response.json();
+                    
+                    if (data.status === 'success') {
+                        supabaseStatus.innerHTML = `
+                            <div class="alert alert-success">
+                                <strong>상태:</strong> ${data.status}<br>
+                                <strong>메시지:</strong> ${data.message}<br>
+                                <strong>데이터:</strong> <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                            </div>
+                        `;
+                    } else {
+                        supabaseStatus.innerHTML = `
+                            <div class="alert alert-danger">
+                                <strong>상태:</strong> ${data.status}<br>
+                                <strong>메시지:</strong> ${data.message}<br>
+                                <strong>세부 정보:</strong> ${data.details || '없음'}
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    supabaseStatus.innerHTML = `
+                        <div class="alert alert-danger">
+                            <strong>오류:</strong> ${error.message}
+                        </div>
+                    `;
+                } finally {
+                    testSupabaseBtn.disabled = false;
+                    testSupabaseBtn.textContent = 'Supabase 연결 테스트';
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
