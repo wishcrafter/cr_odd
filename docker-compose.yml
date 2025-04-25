@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./logs:/app/logs
+      - ./downloads:/app/downloads
+    environment:
+      - TZ=Asia/Seoul
+    restart: unless-stopped
+    container_name: orderqueen_selenium
+    command: gunicorn --bind 0.0.0.0:5000 app:app --workers 1 --timeout 120 
