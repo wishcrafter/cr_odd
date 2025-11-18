@@ -1,0 +1,54 @@
+/**
+ * Next.js API Route 예시 (Pages Router)
+ * 
+ * 이 파일을 your-nextjs-project/pages/api/crawl.js로 복사하세요.
+ * 
+ * 이 API Route는 Python 서버리스 함수를 프록시하거나,
+ * 직접 Python 함수를 호출할 수 있습니다.
+ */
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  try {
+    const { startDate, endDate } = req.body;
+
+    if (!startDate || !endDate) {
+      return res.status(400).json({ 
+        error: '시작일과 종료일을 모두 입력해주세요.' 
+      });
+    }
+
+    // 방법 1: Python 서버리스 함수 직접 호출
+    // Vercel에서는 /api/crawl.py로 자동 라우팅됩니다
+    const baseUrl = process.env.VERCEL_URL 
+      ? `https://${process.env.VERCEL_URL}` 
+      : 'http://localhost:3000';
+    
+    const response = await fetch(`${baseUrl}/api/crawl.py`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ startDate, endDate }),
+    });
+
+    const data = await response.json();
+    
+    // CORS 헤더 설정
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    
+    res.status(response.status).json(data);
+  } catch (error) {
+    console.error('Crawl API error:', error);
+    res.status(500).json({ 
+      error: '크롤링 중 오류가 발생했습니다.',
+      message: error.message 
+    });
+  }
+}
+

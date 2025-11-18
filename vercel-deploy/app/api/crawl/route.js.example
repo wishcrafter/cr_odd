@@ -1,0 +1,46 @@
+/**
+ * Next.js API Route 예시 (App Router)
+ * 
+ * 이 파일을 your-nextjs-project/app/api/crawl/route.js로 복사하세요.
+ */
+
+export async function POST(request) {
+  try {
+    const body = await request.json();
+    const { startDate, endDate } = body;
+
+    if (!startDate || !endDate) {
+      return Response.json(
+        { error: '시작일과 종료일을 모두 입력해주세요.' },
+        { status: 400 }
+      );
+    }
+
+    // Python 서버리스 함수 직접 호출
+    // Vercel에서는 /api/crawl.py로 자동 라우팅됩니다
+    const baseUrl = process.env.VERCEL_URL 
+      ? `https://${process.env.VERCEL_URL}` 
+      : 'http://localhost:3000';
+    
+    const response = await fetch(`${baseUrl}/api/crawl.py`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ startDate, endDate }),
+    });
+
+    const data = await response.json();
+    return Response.json(data, { status: response.status });
+  } catch (error) {
+    console.error('Crawl API error:', error);
+    return Response.json(
+      { 
+        error: '크롤링 중 오류가 발생했습니다.',
+        message: error.message 
+      },
+      { status: 500 }
+    );
+  }
+}
+

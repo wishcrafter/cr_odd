@@ -1,0 +1,12 @@
+{
+  "name": "orderqueen-crawler-vercel",
+  "version": "1.0.0",
+  "description": "OrderQueen 크롤링 Vercel 배포 버전",
+  "scripts": {
+    "postinstall": "playwright install chromium"
+  },
+  "dependencies": {
+    "playwright": "^1.40.0"
+  }
+}
+

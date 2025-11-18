@@ -1,0 +1,149 @@
+/**
+ * Next.js React 컴포넌트 예시
+ * 
+ * 이 파일을 your-nextjs-project/components/CrawlForm.js로 복사하고
+ * 필요에 따라 수정하세요.
+ */
+
+import { useState } from 'react';
+
+export default function CrawlForm() {
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState(null);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!startDate || !endDate) {
+      setError('시작일과 종료일을 모두 선택해주세요.');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    try {
+      // 방법 1: Next.js API Route를 통해 호출 (권장)
+      const response = await fetch('/api/crawl', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          startDate,
+          endDate,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || data.error || '크롤링 실패');
+      }
+
+      setResult(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '20px' }}>
+      <h1>OrderQueen 데이터 수집기</h1>
+      
+      <form onSubmit={handleSubmit}>
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+            시작일:
+          </label>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            required
+            style={{
+              padding: '8px',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              width: '200px',
+            }}
+          />
+        </div>
+
+        <div style={{ marginBottom: '15px' }}>
+          <label style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold' }}>
+            종료일:
+          </label>
+          <input
+            type="date"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            required
+            style={{
+              padding: '8px',
+              border: '1px solid #ddd',
+              borderRadius: '4px',
+              width: '200px',
+            }}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            backgroundColor: loading ? '#6c757d' : '#007bff',
+            color: 'white',
+            padding: '10px 20px',
+            border: 'none',
+            borderRadius: '4px',
+            cursor: loading ? 'not-allowed' : 'pointer',
+          }}
+        >
+          {loading ? '수집 중...' : '데이터 수집'}
+        </button>
+      </form>
+
+      {error && (
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '10px',
+            backgroundColor: '#f8d7da',
+            color: '#721c24',
+            borderRadius: '4px',
+          }}
+        >
+          오류: {error}
+        </div>
+      )}
+
+      {result && (
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '10px',
+            backgroundColor: '#d4edda',
+            color: '#155724',
+            borderRadius: '4px',
+          }}
+        >
+          {result.message || '데이터 수집이 완료되었습니다.'}
+          {result.store_count && (
+            <div>처리된 점포 수: {result.store_count}</div>
+          )}
+          {result.processed_records && (
+            <div>처리된 레코드 수: {result.processed_records}</div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+

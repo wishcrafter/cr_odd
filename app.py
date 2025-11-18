@@ -303,8 +303,4 @@ def download_file(filename):
         }), 500
 
 if __name__ == '__main__':
-    # 개발 환경에서는 디버그 모드로 실행
-    app.run(debug=True)
-else:
-    # 프로덕션 환경에서는 호스트와 포트를 지정
-    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000))) 
+    app.run(host='0.0.0.0', port=456, debug=True) 

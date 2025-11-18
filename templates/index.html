@@ -3,246 +3,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OrderQueen 데이터 수집</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>OrderQueen Data Collector</title>
     <style>
-        body { 
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
             padding: 20px;
-            background-color: #f8f9fa;
+            background-color: #f5f5f5;
         }
         .container {
-            max-width: 800px;
             background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            margin-top: 50px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        #status {
-            margin-top: 20px;
-        }
-        .form-control:focus {
-            border-color: #80bdff;
-            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
-        }
-        .btn-primary {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-        }
-        .btn-primary:hover {
-            background-color: #0b5ed7;
-            border-color: #0a58ca;
-        }
-        .date-input {
-            width: 150px !important;
-            display: inline-block !important;
-        }
-        .date-label {
-            width: 60px;
-            display: inline-block;
-            margin-right: 10px;
-        }
-        .date-group {
+        .form-group {
             margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
-        .date-buttons {
-            display: flex;
-            gap: 10px;
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
         }
-        .btn-date {
-            padding: 5px 15px;
-            font-size: 14px;
-            background-color: #00b4db;
-            border: none;
+        input[type="date"] {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        button {
+            background-color: #007bff;
             color: white;
-            border-radius: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
             cursor: pointer;
         }
-        .btn-date:hover {
-            background-color: #0083a3;
+        button:hover {
+            background-color: #0056b3;
         }
-        /* 달력 아이콘 위치 조정 */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            margin-left: 10px;
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
         }
     </style>
 </head>
 <body>
-    <div class="container mt-5">
-        <h2 class="mb-4 text-center">OrderQueen 데이터 수집</h2>
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <form id="crawlForm" class="text-center">
-                    <div class="mb-3">
-                        <label for="startDate" class="form-label">시작일</label>
-                        <input type="date" class="form-control date-input mx-auto" id="startDate" name="startDate" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="endDate" class="form-label">종료일</label>
-                        <input type="date" class="form-control date-input mx-auto" id="endDate" name="endDate" required>
-                    </div>
-                    <div class="mb-3">
-                        <button type="button" class="btn btn-secondary me-2" id="lastMonth">지난 달</button>
-                        <button type="button" class="btn btn-secondary" id="lastWeek">최근 1주</button>
-                    </div>
-                    <button type="submit" class="btn btn-primary" id="submitBtn">데이터 수집 시작</button>
-                    <div id="status" class="alert mt-3 d-none"></div>
-                </form>
-            </div>
+    <div class="container">
+        <h1>OrderQueen 데이터 수집기</h1>
+        <div class="form-group">
+            <label for="startDate">시작일:</label>
+            <input type="date" id="startDate" required>
         </div>
+        <div class="form-group">
+            <label for="endDate">종료일:</label>
+            <input type="date" id="endDate" required>
+        </div>
+        <button onclick="collectData()">데이터 수집</button>
+        <div id="result"></div>
     </div>
 
     <script>
-        // 날짜 포맷팅 함수
-        function formatDate(date) {
-            return date.toISOString().split('T')[0];
+        function collectData() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!startDate || !endDate) {
+                resultDiv.className = 'error';
+                resultDiv.textContent = '시작일과 종료일을 모두 선택해주세요.';
+                return;
+            }
+
+            resultDiv.textContent = '데이터 수집 중...';
+            resultDiv.className = '';
+
+            fetch('/crawl', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    startDate: startDate,
+                    endDate: endDate
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                resultDiv.className = 'success';
+                resultDiv.textContent = '데이터 수집이 시작되었습니다.';
+            })
+            .catch(error => {
+                resultDiv.className = 'error';
+                resultDiv.textContent = '오류가 발생했습니다: ' + error.message;
+            });
         }
-
-        // 지난 달 계산
-        function getLastMonth() {
-            // 현재 날짜를 한국 시간으로 가져오기
-            const now = new Date();
-            const koreaTime = new Date(now.getTime() + (9 * 60 * 60 * 1000));
-            
-            const year = koreaTime.getFullYear();
-            const month = koreaTime.getMonth(); // 0-11
-
-            // 지난달의 첫날 (이번달 1일에서 한달 뺌)
-            const firstDay = new Date(Date.UTC(year, month - 1, 1));
-            
-            // 이번달 1일
-            const thisMonthFirst = new Date(Date.UTC(year, month, 1));
-            // 지난달의 마지막 날 (이번달 1일에서 하루 뺌)
-            const lastDay = new Date(thisMonthFirst.getTime() - (24 * 60 * 60 * 1000));
-            
-            // 디버깅용 로그
-            console.log('지난달 계산:', {
-                now: now.toISOString(),
-                koreaTime: koreaTime.toISOString(),
-                year,
-                month: month + 1,
-                firstDay: firstDay.toISOString(),
-                lastDay: lastDay.toISOString(),
-                firstDayFormatted: formatDate(firstDay),
-                lastDayFormatted: formatDate(lastDay)
-            });
-
-            const result = {
-                start: formatDate(firstDay),
-                end: formatDate(lastDay)
-            };
-            console.log('반환값:', result);
-
-            return result;
-        }
-
-        // 최근 1주 계산 (8일)
-        function getLastWeek() {
-            const today = new Date();
-            const lastWeek = new Date(today);
-            lastWeek.setDate(today.getDate() - 7); // 오늘 포함 8일
-            
-            console.log('최근 1주 계산:', {
-                start: formatDate(lastWeek),
-                end: formatDate(today)
-            });
-            
-            return {
-                start: formatDate(lastWeek),
-                end: formatDate(today)
-            };
-        }
-
-        // 날짜 입력 필드 초기화
-        function initializeDateFields() {
-            const today = new Date();
-            const todayFormatted = formatDate(today);
-            
-            console.log('초기화:', {
-                today: todayFormatted
-            });
-            
-            document.getElementById('startDate').value = todayFormatted;
-            document.getElementById('endDate').value = todayFormatted;
-        }
-
-        // DOM이 로드된 후 이벤트 리스너 설정
-        document.addEventListener('DOMContentLoaded', () => {
-            console.log('DOM 로드됨');
-            
-            // 초기 날짜 설정
-            initializeDateFields();
-            
-            // 지난달 버튼 이벤트
-            const lastMonthBtn = document.getElementById('lastMonth');
-            lastMonthBtn.addEventListener('click', () => {
-                console.log('지난달 버튼 클릭됨');
-                const dates = getLastMonth();
-                document.getElementById('startDate').value = dates.start;
-                document.getElementById('endDate').value = dates.end;
-            });
-
-            // 최근 1주 버튼 이벤트
-            const lastWeekBtn = document.getElementById('lastWeek');
-            lastWeekBtn.addEventListener('click', () => {
-                console.log('최근 1주 버튼 클릭됨');
-                const dates = getLastWeek();
-                document.getElementById('startDate').value = dates.start;
-                document.getElementById('endDate').value = dates.end;
-            });
-
-            // 폼 제출 이벤트
-            const form = document.getElementById('crawlForm');
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                const submitBtn = document.getElementById('submitBtn');
-                const status = document.getElementById('status');
-                
-                // 버튼 비활성화 및 로딩 표시
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> 처리중...';
-                status.className = 'alert mt-3 alert-info';
-                status.textContent = '데이터 수집 중입니다...';
-                status.classList.remove('d-none');
-
-                try {
-                    const startDate = document.getElementById('startDate').value;
-                    const endDate = document.getElementById('endDate').value;
-
-                    const response = await fetch('/crawl', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            startDate: startDate,
-                            endDate: endDate
-                        })
-                    });
-
-                    const data = await response.json();
-                    
-                    if (data.status === 'success') {
-                        status.className = 'alert mt-3 alert-success';
-                        status.innerHTML = `${data.message}<br><a href="/download/${encodeURIComponent(data.file_path)}" class="btn btn-success mt-2">엑셀 파일 다운로드</a>`;
-                    } else {
-                        status.className = 'alert mt-3 alert-danger';
-                        status.textContent = `오류: ${data.message}`;
-                    }
-                } catch (error) {
-                    status.className = 'alert mt-3 alert-danger';
-                    status.textContent = '오류가 발생했습니다: ' + error.message;
-                } finally {
-                    // 버튼 상태 복원
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = '데이터 수집 시작';
-                }
-            });
-        });
     </script>
 </body>
 </html> 
